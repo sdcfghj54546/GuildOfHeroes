@@ -6,6 +6,16 @@ public class Game
     public double Rating;
     public bool Complete;
 
+    public void ChangeRating(double newRating)
+    {
+        if (newRating < 0 || newRating > 10)
+        {
+            return;
+        }
+
+        Rating = newRating;
+    }
+
     public Game(string title, string genre, int year, double rating)
     {
         Title = title;
