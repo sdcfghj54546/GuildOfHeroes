@@ -12,51 +12,45 @@ alexander.Heal(10);
 
 Guild guild = new Guild("Гильдия героев");
 
-guild.Heroes.Add(yaroslav);
-guild.Heroes.Add(anastasia);
-guild.Heroes.Add(artem);
-guild.Heroes.Add(alexander);
-guild.Heroes.Add(sergey);
+guild.AddHero(yaroslav);
+guild.AddHero(anastasia);
+guild.AddHero(artem);
+guild.AddHero(alexander);
+guild.AddHero(sergey);
+
+List<Hero> members = guild.GetMembers();
 
 Console.WriteLine($">>> {guild.Name}: перекличка <<<");
-Console.WriteLine($"Участников: {guild.Heroes.Count}");
+Console.WriteLine($"Участников: {members.Count}");
 
-if (guild.Heroes.Count > 0)
+if (guild.MemberCount > 0)
 {
-    Console.WriteLine($"Первый: {guild.Heroes[0].Name}");
-    Console.WriteLine($"Последний: {guild.Heroes[guild.Heroes.Count - 1].Name}");
+    Console.WriteLine($"Первый: {members[0].Name}");
+    Console.WriteLine($"Последний: {members[members.Count - 1].Name}");
 }
 
 Console.WriteLine();
 
-foreach (Hero hero in guild.Heroes)
+foreach (Hero hero in members)
 {
     Console.WriteLine(hero.GetInfo());
     Console.WriteLine();
 }
 
-int strongCount = 0;
-foreach (Hero hero in guild.Heroes)
-{
-    if (hero.Health >= 120)
-    {
-        strongCount++;
-    }
-}
-Console.WriteLine($"Могут нести тяжёлые ящики (здоровье от 120): {strongCount}");
+Console.WriteLine("\nПроверки");
+Console.WriteLine($"Повтор Александра принят: {guild.AddHero(alexander)}");
+Console.WriteLine($"Удалён отсутствующий: {guild.RemoveHero("Борис")}");
+Console.WriteLine($"Участников после проверок: {guild.MemberCount}");
 
-if (guild.Heroes.Count > 0)
+Console.WriteLine($"Могут нести тяжёлые ящики (здоровье от 120): {guild.CountHealthy(120)}");
+
+Hero? strongest = guild.FindStrongest();
+if (strongest != null)
 {
-    Hero strongest = guild.Heroes[0];
-    foreach (Hero hero in guild.Heroes)
-    {
-        if (hero.Health > strongest.Health)
-        {
-            strongest = hero;
-        }
-    }
     Console.WriteLine($"Самый здоровый: {strongest.Name} ({strongest.Health})");
 }
+
+
 
 //Самостоятельное
 
@@ -77,40 +71,29 @@ Console.WriteLine($"После допустимого вызова (9.5): {game1
 game1.ChangeRating(-5);
 Console.WriteLine($"После недопустимого вызова (-5): {game1.Rating}");
 
-Console.WriteLine("\n--- Работа с коллекцией (Список) ---");
+Console.WriteLine("\nПроверка каталога игр (GameCatalog)");
 
-List<Game> games = new List<Game>();
-games.Add(game1);
-games.Add(game2);
-games.Add(game3);
+GameCatalog catalog = new GameCatalog();
 
-Console.WriteLine($"Всего игр в каталоге: {games.Count}");
-if (games.Count > 0)
+Console.WriteLine($"Добавление Genshin: {catalog.AddGame(game1)}");
+Console.WriteLine($"Добавление Minecraft: {catalog.AddGame(game2)}");
+
+Game duplicateGame = new Game("Genshin Impact", "RPG", 2020, 5.0);
+Console.WriteLine($"Добавление дубликата Genshin: {catalog.AddGame(duplicateGame)}");
+
+Game? foundGame = catalog.FindGameByTitle("  genshin impact  ");
+if (foundGame != null)
 {
-    Console.WriteLine($"Первая в списке: {games[0].Title}");
-    Console.WriteLine($"Последняя в списке: {games[games.Count - 1].Title}");
+    Console.WriteLine($"Найденная игра: {foundGame.Title} (Рейтинг: {foundGame.Rating})");
 }
 
-Console.WriteLine("\nСписок всех игр:");
-foreach (Game g in games)
+Game? missingGame = catalog.FindGameByTitle("Cyberpunk 2077");
+if (missingGame == null)
 {
-    Console.WriteLine($"- {g.Title} (Рейтинг: {g.Rating})");
+    Console.WriteLine("Поиск Cyberpunk 2077: не найдена (вернулся null).");
 }
 
-Game game4 = new Game("The Witcher 3", "RPG", 2015, 9.9);
-games.Add(game4);
-Console.WriteLine($"\nДобавлена 4-я игра. Новое количество: {games.Count}");
+Console.WriteLine($"Игр с рейтингом 9.0 и выше: {catalog.CountHighRated(9.0)}");
 
-int highRatedCount = 0;
-foreach (Game g in games)
-{
-    if (g.Rating > 9.0)
-    {
-        highRatedCount++;
-    }
-}
-Console.WriteLine($"Игр с рейтингом выше 9.0: {highRatedCount}");
-
-Console.WriteLine($"\nРейтинг Майнкрафта до изменения: {games[1].Rating}");
-game2.ChangeRating(9.9);
-Console.WriteLine($"Рейтинг Майнкрафта через список после изменения: {games[1].Rating}");
+Console.WriteLine($"Удаление Майнкрафта: {catalog.RemoveGame("Майнкрафт")}");
+Console.WriteLine($"Количество игр в каталоге после удаления: {catalog.GameCount}");
